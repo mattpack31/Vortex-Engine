@@ -1,3 +1,4 @@
+
 name: Build Android
 
 on:
@@ -27,12 +28,10 @@ jobs:
         run: |
           $sdk = $env:ANDROID_SDK_ROOT
           if (-not $sdk) { $sdk = $env:ANDROID_HOME }
-          echo "SDK: $sdk"
           $sdkmanager = Join-Path $sdk "cmdline-tools\latest\bin\sdkmanager.bat"
           if (-not (Test-Path $sdkmanager)) {
             $sdkmanager = Get-ChildItem $sdk -Recurse -Filter sdkmanager.bat | Select-Object -First 1 -ExpandProperty FullName
           }
-          echo "sdkmanager: $sdkmanager"
           1..20 | ForEach-Object { "y" } | & $sdkmanager --licenses | Out-Null
           & $sdkmanager "platform-tools" "platforms;android-33" "build-tools;34.0.0" "ndk;21.4.7075529"
           echo "ANDROID_SDK=$sdk" >> $env:GITHUB_ENV
@@ -42,6 +41,25 @@ jobs:
       - name: Install Haxe libraries
         shell: cmd
         run: setup\windows.bat
+
+      - name: Configure Lime for Android
+        shell: pwsh
+        run: |
+          $limeDir = "$env:USERPROFILE\.lime"
+          New-Item -ItemType Directory -Force $limeDir | Out-Null
+          $sdk = $env:ANDROID_SDK
+          $ndk = $env:ANDROID_NDK_ROOT
+          $java = $env:JAVA_HOME
+          @"
+          <?xml version="1.0" encoding="utf-8"?>
+          <config>
+            <setenv name="ANDROID_SDK" value="$sdk" />
+            <setenv name="ANDROID_NDK_ROOT" value="$ndk" />
+            <setenv name="JAVA_HOME" value="$java" />
+            <define name="ANDROID_SETUP" value="1" />
+          </config>
+          "@ | Set-Content "$limeDir\config.xml"
+          Get-Content "$limeDir\config.xml"
 
       - name: Build Android APK
         shell: cmd

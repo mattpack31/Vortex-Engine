@@ -1,0 +1,42 @@
+name: Windows Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: 4.3.4
+
+      - name: Instalar librerias
+        shell: pwsh
+        run: |
+          haxelib setup C:\haxelib
+          if (Test-Path hmm.json) {
+            haxelib install hmm --quiet
+            haxelib run hmm install
+          } else {
+            haxelib install hxcpp --quiet
+            haxelib install lime --quiet
+            haxelib install openfl --quiet
+            haxelib install flixel --quiet
+            haxelib install flixel-addons --quiet
+            haxelib install flixel-ui --quiet
+            haxelib install hscript --quiet
+          }
+          haxelib run lime setup -y
+
+      - name: Compilar para Windows
+        shell: pwsh
+        run: haxelib run lime build windows -release
+
+      - name: Subir el juego
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vortex-Engine-Windows
+          path: export/release/windows/bin

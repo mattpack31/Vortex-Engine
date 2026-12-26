@@ -25,7 +25,7 @@ class OptionsMenu extends MusicBeatSubstate
 {
 	public static final OPTIONS:Array<String> = [
 		'Note Colors',
-		#if !mobile 'Controls', #end
+		'Controls',
 		'Adjust Delay and Combo',
 		'Graphics',
 		'Visuals',
@@ -38,7 +38,7 @@ class OptionsMenu extends MusicBeatSubstate
 	// The tabs, in their order, and what the "More" one lists (each opens a menu of its own)
 	static final TABS:Array<String> = ['Gameplay', 'Graphics', 'Visuals', 'V-Slice', 'Vortex Engine', 'Mods', 'More'];
 	static final MORE:Array<String> = ['Note Colors', 'Controls', 'Extra Keys', 'Adjust Delay and Combo', 'Mobile Options' #if TRANSLATIONS_ALLOWED , 'Language' #end];
-	static final MOBILE_MORE = MORE.filter(name -> name != 'Controls' && name != 'Extra Keys');
+	static final MOBILE_MORE:Array<String> = MORE;
 	// (the settings V-Slice mods add are on V-Slice's own options menu, opened from here: Psych mods have theirs on the mods menu)
 	static final MOD_LINKS:Array<String> = ['Open Mod Configs'];
 

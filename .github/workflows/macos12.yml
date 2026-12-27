@@ -1,0 +1,32 @@
+name: Build macOS 12
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
+      CXXFLAGS: "-mmacosx-version-min=12.0"
+      CFLAGS: "-mmacosx-version-min=12.0"
+      LDFLAGS: "-mmacosx-version-min=12.0"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: 4.3.7
+
+      - name: Install libraries
+        run: |
+          haxelib setup ~/haxelib
+          haxelib install hxcpp 4.3.2 --quiet
+          haxelib install lime 8.3.2 --quiet
+          haxelib install openfl 9.5.2 --quiet
+          haxelib install flixel 6.1.2 --quiet
+          haxelib install flixel-addons 4.0.1 --quiet
+         

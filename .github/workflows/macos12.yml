@@ -38,7 +38,9 @@ jobs:
           haxelib install hxdiscord_rpc --quiet || true
           haxelib install systools --quiet || true
           haxelib run lime setup -y || true
+          haxelib git grig.audio https://gitlab.com/haxe-grig/grig.audio.git
           haxelib list
+        
 
       - name: Apply fixes if present
         run: |
